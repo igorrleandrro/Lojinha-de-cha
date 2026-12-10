@@ -5,9 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="af8ba7a5-a65a-4078-8db8-a33f1ddb5963" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.dockerignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/chatbot_tools.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/teste_llm.py" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/teste_tools.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/banco-de-dados.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/banco-de-dados.iml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -109,6 +110,9 @@
   &quot;fromUser&quot;: false
 }</component>
   <component name="ProjectId" id="3JSTXosjSpRt1OQSFtSILLrpKXI" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
@@ -118,10 +122,13 @@
     "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
     "ModuleVcsDetector.initialDetectionPerformed": "true",
     "Python.base.executor": "Run",
+    "Python.chatbot_tools.executor": "Run",
     "Python.database.executor": "Run",
     "Python.main.executor": "Run",
     "Python.testar_conexao.executor": "Run",
     "Python.teste.executor": "Run",
+    "Python.teste_llm.executor": "Run",
+    "Python.teste_tools.executor": "Run",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
@@ -140,7 +147,7 @@
     "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
 }]]></component>
-  <component name="RunManager" selected="Python.main">
+  <component name="RunManager">
     <configuration name="base" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="banco de dados" />
       <option name="ENV_FILES" value="" />
