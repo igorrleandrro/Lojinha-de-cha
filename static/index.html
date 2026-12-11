@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lojinha de Chá - Assistente virtual</title>
+  <style>
+    /* ---------- Cores (claro e escuro) ---------- */
+    :root {
+      --fundo: #f4f1ea;
+      --cartao: #ffffff;
+      --texto: #1f2a24;
+      --texto-suave: #5d6b63;
+      --verde: #2f6b4f;
+      --verde-hover: #25573f;
+      --balao-bot: #e9efe9;
+      --borda: #d9dfd9;
+      --erro-fundo: #fbeaea;
+      --erro-texto: #8a2a2a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fundo: #14201a;
+        --cartao: #1b2a22;
+        --texto: #e8efe9;
+        --texto-suave: #9fb0a5;
+        --verde: #2f7a58;
+        --verde-hover: #276a4b;
+        --balao-bot: #25382d;
+        --borda: #2e4237;
+        --erro-fundo: #3a2222;
+        --erro-texto: #f0b4b4;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    /* Garante que elementos com o atributo hidden realmente sumam */
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      background: var(--fundo);
+      color: var(--texto);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    /* ---------- Estrutura da página ---------- */
+    .app {
+      width: 100%;
+      max-width: 720px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--cartao);
+      border-left: 1px solid var(--borda);
+      border-right: 1px solid var(--borda);
+    }
+
+    header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--borda);
+    }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: var(--texto-suave); }
+
+    #mensagens {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ---------- Balões ---------- */
+    .balao {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      overflow-wrap: anywhere;
+    }
+    .balao p { margin: 0; }
+    .balao p + p, .balao p + ul, .balao ul + p { margin-top: 8px; }
+    .balao ul { margin: 0; padding-left: 20px; }
+
+    .usuario {
+      align-self: flex-end;
+      background: var(--verde);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .bot {
+      align-self: flex-start;
+      background: var(--balao-bot);
+      border-bottom-left-radius: 4px;
+    }
+    .erro {
+      align-self: flex-start;
+      background: var(--erro-fundo);
+      color: var(--erro-texto);
+      border-bottom-left-radius: 4px;
+    }
+
+    /* ---------- "Digitando..." ---------- */
+    .digitando { display: flex; flex-direction: column; gap: 6px; }
+    .pontos { display: flex; gap: 4px; }
+    .pontos span {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--texto-suave);
+      animation: pulso 1.2s infinite ease-in-out;
+    }
+    .pontos span:nth-child(2) { animation-delay: 0.2s; }
+    .pontos span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulso {
+      0%, 80%, 100% { opacity: 0.25; }
+      40% { opacity: 1; }
+    }
+    .aviso-demora { font-size: 0.8rem; color: var(--texto-suave); }
+
+    /* ---------- Sugestões ---------- */
+    #sugestoes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 20px 12px;
+    }
+    #sugestoes button {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--borda);
+      background: transparent;
+      color: var(--texto);
+      cursor: pointer;
+    }
+    #sugestoes button:hover { background: var(--balao-bot); }
+
+    /* ---------- Campo de digitação ---------- */
+    form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 20px;
+      border-top: 1px solid var(--borda);
+    }
+    textarea {
+      flex: 1;
+      font: inherit;
+      resize: none;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--borda);
+      background: var(--fundo);
+      color: var(--texto);
+      max-height: 120px;
+    }
+    textarea:focus-visible, button:focus-visible {
+      outline: 2px solid var(--verde);
+      outline-offset: 2px;
+    }
+    #enviar {
+      font: inherit;
+      font-weight: 600;
+      padding: 0 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--verde);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    #enviar:hover:not(:disabled) { background: var(--verde-hover); }
+    #enviar:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    footer {
+      padding: 0 20px 12px;
+      font-size: 0.75rem;
+      color: var(--texto-suave);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>🍵 Lojinha de Chá</h1>
+      <p>Assistente virtual: pergunte sobre produtos, preços e estoque</p>
+    </header>
+
+    <div id="mensagens" role="log" aria-live="polite"></div>
+
+    <div id="sugestoes">
+      <button type="button">Quais chás vocês têm em estoque?</button>
+      <button type="button">Quais categorias existem?</button>
+      <button type="button">Qual o preço do matcha?</button>
+    </div>
+
+    <form id="formulario">
+      <label for="campo" hidden>Sua mensagem</label>
+      <textarea id="campo" rows="1" maxlength="500" placeholder="Digite sua pergunta..." autocomplete="off"></textarea>
+      <button id="enviar" type="submit">Enviar</button>
+    </form>
+
+    <footer>
+      <span>Só consulto o catálogo: não faço pedidos.</span>
+      <span id="contador">0/500</span>
+    </footer>
+  </main>
+
+  <script>
+    const LIMITE_TEXTO = 500;
+    const TEMPO_MAXIMO_MS = 120000;   // desiste depois de 2 minutos
+    const AVISO_DEMORA_MS = 8000;     // depois de 8 s, avisa que o servidor pode estar acordando
+
+    const areaMensagens = document.getElementById("mensagens");
+    const formulario = document.getElementById("formulario");
+    const campo = document.getElementById("campo");
+    const botaoEnviar = document.getElementById("enviar");
+    const contador = document.getElementById("contador");
+    const sugestoes = document.getElementById("sugestoes");
+
+    let aguardando = false;
+
+    // ---------- Mostrar texto de forma SEGURA ----------
+    // A resposta vem de uma IA e pode conter qualquer coisa. Por isso o texto é
+    // sempre inserido como texto puro (textContent), nunca como HTML.
+
+    function inserirComNegrito(pai, texto) {
+      // Trechos entre ** ** viram negrito; o resto fica como texto comum
+      const partes = texto.split(/\*\*(.+?)\*\*/g);
+      partes.forEach((parte, i) => {
+        if (i % 2 === 1) {
+          const negrito = document.createElement("strong");
+          negrito.textContent = parte;
+          pai.appendChild(negrito);
+        } else if (parte) {
+          pai.appendChild(document.createTextNode(parte));
+        }
+      });
+    }
+
+    function renderizarTexto(container, texto) {
+      let lista = null;
+      let paragrafo = null;
+
+      for (const bruta of texto.split("\n")) {
+        const linha = bruta.trimEnd();
+        const item = linha.match(/^\s*[*\-•]\s+(.*)$/);   // linha de lista: "* algo" ou "- algo"
+
+        if (item) {
+          paragrafo = null;
+          if (!lista) {
+            lista = document.createElement("ul");
+            container.appendChild(lista);
+          }
+          const li = document.createElement("li");
+          inserirComNegrito(li, item[1]);
+          lista.appendChild(li);
+        } else if (linha.trim() === "") {
+          lista = null;
+          paragrafo = null;
+        } else {
+          lista = null;
+          if (!paragrafo) {
+            paragrafo = document.createElement("p");
+            container.appendChild(paragrafo);
+          } else {
+            paragrafo.appendChild(document.createElement("br"));
+          }
+          inserirComNegrito(paragrafo, linha);
+        }
+      }
+    }
+
+    // ---------- Balões na tela ----------
+
+    function rolarParaOFim() {
+      areaMensagens.scrollTop = areaMensagens.scrollHeight;
+    }
+
+    function adicionarMensagem(tipo, texto) {
+      const balao = document.createElement("div");
+      balao.className = "balao " + tipo;
+      renderizarTexto(balao, texto);
+      areaMensagens.appendChild(balao);
+      rolarParaOFim();
+      return balao;
+    }
+
+    function mostrarDigitando() {
+      const balao = document.createElement("div");
+      balao.className = "balao bot digitando";
+
+      const pontos = document.createElement("div");
+      pontos.className = "pontos";
+      for (let i = 0; i < 3; i++) pontos.appendChild(document.createElement("span"));
+      balao.appendChild(pontos);
+
+      areaMensagens.appendChild(balao);
+      rolarParaOFim();
+
+      // Se demorar, explica o motivo (o plano gratuito do Render hiberna)
+      const temporizador = setTimeout(() => {
+        const aviso = document.createElement("div");
+        aviso.className = "aviso-demora";
+        aviso.textContent = "O servidor pode estar acordando. Na primeira vez isso leva até 1 minuto...";
+        balao.appendChild(aviso);
+        rolarParaOFim();
+      }, AVISO_DEMORA_MS);
+
+      return () => {
+        clearTimeout(temporizador);
+        balao.remove();
+      };
+    }
+
+    // ---------- Mensagens de erro amigáveis ----------
+
+    function textoDoErro(status, dados) {
+      const detalhe = dados && typeof dados.detail === "string" ? dados.detail : null;
+      if (status === 429) return detalhe || "Muitas perguntas em pouco tempo. Aguarde um minuto e tente de novo.";
+      if (status === 503) return detalhe || "O assistente está ocupado no momento. Tente novamente em instantes.";
+      if (status === 422) return "Não consegui entender a mensagem. Escreva uma pergunta de até 500 caracteres.";
+      return "Algo deu errado do nosso lado. Tente de novo em instantes.";
+    }
+
+    // ---------- Enviar pergunta para a API ----------
+
+    async function enviarPergunta(texto) {
+      if (aguardando) return;
+      texto = texto.trim();
+      if (!texto) return;
+
+      aguardando = true;
+      botaoEnviar.disabled = true;
+      sugestoes.hidden = true;
+
+      adicionarMensagem("usuario", texto);
+      campo.value = "";
+      ajustarCampo();
+      const pararDigitando = mostrarDigitando();
+
+      const controlador = new AbortController();
+      const cronometro = setTimeout(() => controlador.abort(), TEMPO_MAXIMO_MS);
+
+      try {
+        const resposta = await fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ mensagem: texto }),
+          signal: controlador.signal,
+        });
+
+        let dados = null;
+        try { dados = await resposta.json(); } catch (_) { /* resposta sem JSON */ }
+
+        pararDigitando();
+        if (resposta.ok && dados && typeof dados.resposta === "string") {
+          adicionarMensagem("bot", dados.resposta);
+        } else {
+          adicionarMensagem("erro", textoDoErro(resposta.status, dados));
+        }
+      } catch (erro) {
+        pararDigitando();
+        const demorou = erro && erro.name === "AbortError";
+        adicionarMensagem("erro", demorou
+          ? "A resposta demorou demais. Tente novamente em instantes."
+          : "Não consegui conectar ao servidor. Verifique sua internet e tente de novo.");
+      } finally {
+        clearTimeout(cronometro);
+        aguardando = false;
+        botaoEnviar.disabled = false;
+        campo.focus();
+      }
+    }
+
+    // ---------- Campo de texto ----------
+
+    function ajustarCampo() {
+      campo.style.height = "auto";
+      campo.style.height = Math.min(campo.scrollHeight, 120) + "px";
+      contador.textContent = campo.value.length + "/" + LIMITE_TEXTO;
+    }
+
+    campo.addEventListener("input", ajustarCampo);
+
+    // Enter envia; Shift+Enter pula linha
+    campo.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && !evento.shiftKey) {
+        evento.preventDefault();
+        formulario.requestSubmit();
+      }
+    });
+
+    formulario.addEventListener("submit", (evento) => {
+      evento.preventDefault();
+      enviarPergunta(campo.value);
+    });
+
+    sugestoes.querySelectorAll("button").forEach((botao) => {
+      botao.addEventListener("click", () => enviarPergunta(botao.textContent));
+    });
+
+    // ---------- Mensagem de boas-vindas ----------
+    adicionarMensagem("bot", "Olá! Sou o assistente da Lojinha de Chá. Posso ajudar com produtos, preços e estoque. O que você procura?");
+    campo.focus();
+  </script>
+</body>
+</html>

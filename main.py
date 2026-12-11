@@ -1,6 +1,8 @@
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from database import get_db, engine, Base
@@ -16,10 +18,18 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="API de Estoque")
 
+PASTA_STATIC = Path(__file__).parent / "static"
+
 
 @app.get("/")
 def home():
     return {"status": "API rodando"}
+
+
+# Página de chat (HTML puro). include_in_schema=False: não aparece no /docs
+@app.get("/chat-site", include_in_schema=False)
+def pagina_do_chat():
+    return FileResponse(PASTA_STATIC / "index.html", media_type="text/html")
 
 
 # ---------- CATEGORIAS ----------
