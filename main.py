@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -5,6 +7,10 @@ from database import get_db, engine, Base
 import models
 import schemas
 import auth
+import chatbot
+from rate_limit import LimitadorSimples
+
+logging.basicConfig(level=logging.INFO)
 
 Base.metadata.create_all(bind=engine)
 
@@ -182,6 +188,28 @@ def buscar_pedido(pedido_id: int, db: Session = Depends(get_db)):
     if not pedido:
         raise HTTPException(status_code=404, detail="Pedido não encontrado")
     return pedido
+
+
+# ---------- CHATBOT ----------
+
+# No máximo 10 perguntas por minuto por IP: protege a cota gratuita da IA
+limitador_chat = LimitadorSimples(max_requisicoes=10, janela_segundos=60)
+
+
+@app.post("/chat", response_model=schemas.ChatResponse)
+def conversar(
+    dados: schemas.ChatRequest,
+    db: Session = Depends(get_db),
+    _: None = Depends(limitador_chat),
+):
+    try:
+        resposta = chatbot.responder(db, dados.mensagem)
+    except chatbot.ChatbotIndisponivel:
+        raise HTTPException(
+            status_code=503,
+            detail="O assistente está ocupado no momento. Tente novamente em instantes.",
+        )
+    return {"resposta": resposta}
 
 
 # ---------- AUTENTICAÇÃO ----------

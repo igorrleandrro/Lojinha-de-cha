@@ -1,6 +1,6 @@
 import json
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 import models
@@ -13,22 +13,28 @@ LIMITE_MAXIMO = 20
 
 def buscar_produtos(
     db: Session,
-    nome: str | None = None,
+    busca: str | None = None,
     categoria: str | None = None,
     apenas_em_estoque: bool = False,
     limite: int = 10,
 ) -> list[dict]:
     limite = max(1, min(int(limite), LIMITE_MAXIMO))
 
-    consulta = db.query(models.Produto)
+    consulta = db.query(models.Produto).outerjoin(models.Categoria)
 
+    if busca:
+        # Cada palavra digitada precisa aparecer no nome, na descrição ou na categoria
+        for palavra in busca.lower().split():
+            consulta = consulta.filter(
+                or_(
+                    func.lower(models.Produto.nome).contains(palavra, autoescape=True),
+                    func.lower(models.Produto.descricao).contains(palavra, autoescape=True),
+                    func.lower(models.Categoria.nome).contains(palavra, autoescape=True),
+                )
+            )
     if categoria:
-        consulta = consulta.join(models.Categoria).filter(
-            func.lower(models.Categoria.nome).contains(categoria.lower(), autoescape=True)
-        )
-    if nome:
         consulta = consulta.filter(
-            func.lower(models.Produto.nome).contains(nome.lower(), autoescape=True)
+            func.lower(models.Categoria.nome).contains(categoria.lower(), autoescape=True)
         )
     if apenas_em_estoque:
         consulta = consulta.filter(models.Produto.quantidade_estoque > 0)
@@ -63,15 +69,18 @@ FERRAMENTAS = [
             "description": (
                 "Busca produtos da loja de chás. Retorna nome, descrição, preço em reais, "
                 "quantidade em estoque e categoria. Use para perguntas sobre preço, "
-                "disponibilidade ou para encontrar produtos. Se nada for encontrado, "
-                "a lista vem vazia."
+                "disponibilidade ou para encontrar produtos. Sem filtros, lista todos. "
+                "Se nada for encontrado, a lista vem vazia."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "nome": {
+                    "busca": {
                         "type": "string",
-                        "description": "Parte do nome do produto, ex.: 'verde' ou 'camomila'.",
+                        "description": (
+                            "Palavras-chave procuradas no nome, na descrição e na categoria, "
+                            "ex.: 'chá verde', 'camomila', 'sem cafeína'."
+                        ),
                     },
                     "categoria": {
                         "type": "string",

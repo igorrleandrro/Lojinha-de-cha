@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field
 
 
 # Formato dos dados que a API RECEBE para criar uma categoria
@@ -109,3 +109,16 @@ class LoginRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+# ---------- CHATBOT ----------
+
+class ChatRequest(BaseModel):
+    # Remove espaços das pontas; mensagens vazias ou gigantes são recusadas com erro 422
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    mensagem: str = Field(min_length=1, max_length=500)
+
+
+class ChatResponse(BaseModel):
+    resposta: str
