@@ -4,8 +4,10 @@ import models
 
 
 @pytest.fixture
-def cliente_id(client):
-    return client.post("/clientes", json={"nome": "Ana", "email": "ana@teste.com"}).json()["id"]
+def cliente_id(client, auth_headers):
+    # Cadastrar cliente exige login
+    resposta = client.post("/clientes", json={"nome": "Ana", "email": "ana@teste.com"}, headers=auth_headers)
+    return resposta.json()["id"]
 
 
 def estoque_de(db, produto_id):

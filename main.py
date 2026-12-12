@@ -113,9 +113,10 @@ def deletar_produto(produto_id: int, db: Session = Depends(get_db), usuario: str
 
 
 # ---------- CLIENTES ----------
+# Guardam dados pessoais (nome, e-mail, telefone): todas as rotas exigem login
 
 @app.post("/clientes", response_model=schemas.ClienteResponse)
-def criar_cliente(cliente: schemas.ClienteCreate, db: Session = Depends(get_db)):
+def criar_cliente(cliente: schemas.ClienteCreate, db: Session = Depends(get_db), usuario: str = Depends(auth.obter_usuario_atual)):
     novo_cliente = models.Cliente(**cliente.model_dump())
     db.add(novo_cliente)
     db.commit()
@@ -124,12 +125,12 @@ def criar_cliente(cliente: schemas.ClienteCreate, db: Session = Depends(get_db))
 
 
 @app.get("/clientes", response_model=list[schemas.ClienteResponse])
-def listar_clientes(db: Session = Depends(get_db)):
+def listar_clientes(db: Session = Depends(get_db), usuario: str = Depends(auth.obter_usuario_atual)):
     return db.query(models.Cliente).all()
 
 
 @app.get("/clientes/{cliente_id}", response_model=schemas.ClienteResponse)
-def buscar_cliente(cliente_id: int, db: Session = Depends(get_db)):
+def buscar_cliente(cliente_id: int, db: Session = Depends(get_db), usuario: str = Depends(auth.obter_usuario_atual)):
     cliente = db.query(models.Cliente).filter(models.Cliente.id == cliente_id).first()
     if not cliente:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
@@ -137,7 +138,7 @@ def buscar_cliente(cliente_id: int, db: Session = Depends(get_db)):
 
 
 @app.delete("/clientes/{cliente_id}")
-def deletar_cliente(cliente_id: int, db: Session = Depends(get_db)):
+def deletar_cliente(cliente_id: int, db: Session = Depends(get_db), usuario: str = Depends(auth.obter_usuario_atual)):
     cliente = db.query(models.Cliente).filter(models.Cliente.id == cliente_id).first()
     if not cliente:
         raise HTTPException(status_code=404, detail="Cliente não encontrado")
