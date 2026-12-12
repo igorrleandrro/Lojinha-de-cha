@@ -159,6 +159,7 @@
       background: var(--fundo);
       color: var(--texto);
       max-height: 120px;
+      overflow-y: hidden;   /* a barra só aparece quando o texto passa do limite */
     }
     textarea:focus-visible, button:focus-visible {
       outline: 2px solid var(--verde);
@@ -385,7 +386,10 @@
 
     function ajustarCampo() {
       campo.style.height = "auto";
-      campo.style.height = Math.min(campo.scrollHeight, 120) + "px";
+      const bordas = campo.offsetHeight - campo.clientHeight;   // a borda também conta na altura
+      const alturaIdeal = campo.scrollHeight + bordas;
+      campo.style.height = Math.min(alturaIdeal, 120) + "px";
+      campo.style.overflowY = alturaIdeal > 120 ? "auto" : "hidden";
       contador.textContent = campo.value.length + "/" + LIMITE_TEXTO;
     }
 
