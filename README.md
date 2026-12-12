@@ -1,11 +1,17 @@
 # 🍵 Lojinha de Chá - API de Gestão de Estoque com Chatbot de IA
 
+[![Testes](https://github.com/igorrleandro/Lojinha-de-cha/actions/workflows/tests.yml/badge.svg)](https://github.com/igorrleandro/Lojinha-de-cha/actions/workflows/tests.yml)
+
 API RESTful para gerenciamento de estoque, pedidos e clientes de uma loja de chás, desenvolvida com FastAPI e MySQL, com um **chatbot de IA** que responde perguntas sobre produtos, preços e disponibilidade. Projeto construído do zero para praticar modelagem de banco de dados, autenticação, regras de negócio, integração segura com IA, testes automatizados e deploy em produção.
 
 - 💬 **Chatbot (experimente):** [lojinha-de-cha.onrender.com/chat-site](https://lojinha-de-cha.onrender.com/chat-site)
 - 📖 **Documentação da API (Swagger):** [lojinha-de-cha.onrender.com/docs](https://lojinha-de-cha.onrender.com/docs)
 
 > ⚠️ A API está hospedada no plano gratuito do Render, que "dorme" após período de inatividade. A primeira requisição pode levar de 30 a 60 segundos para responder.
+
+<p align="center">
+  <img src="docs/chat.png" alt="Página do chatbot da Lojinha de Chá respondendo sobre o estoque" width="460">
+</p>
 
 ## 📋 Sobre o projeto
 
@@ -15,10 +21,10 @@ O sistema permite gerenciar o catálogo de uma loja de chás (chás, xícaras, i
 
 - **CRUD** de categorias, produtos e clientes
 - **Pedidos com regra de negócio real:** verificação de estoque de todos os itens antes de criar o pedido, registro do preço no momento da venda e baixa automática de estoque
-- **Autenticação com JWT:** registro e login de usuários, com senhas criptografadas (bcrypt) e endpoints sensíveis protegidos por token
+- **Autenticação com JWT:** registro e login de usuários, com senhas criptografadas (bcrypt). As rotas que alteram o catálogo, criam pedidos ou acessam dados de clientes exigem token
 - **Chatbot de IA** com *tool use* (function calling): responde perguntas como "tem chá verde em estoque?" consultando o banco de dados
 - **Página de chat** em HTML, CSS e JavaScript puros, servida pela própria API
-- **Testes automatizados** com Pytest, que não dependem de MySQL, de internet nem de chave de API
+- **Testes automatizados** com Pytest, executados a cada push pelo GitHub Actions e sem depender de MySQL, de internet nem de chave de API
 - **Documentação interativa** via Swagger UI (`/docs`)
 
 ## 🤖 Chatbot
@@ -56,6 +62,7 @@ O sistema permite gerenciar o catálogo de uma loja de chás (chás, xícaras, i
 | IA | Google Gemini (via SDK `openai`, endpoint compatível) |
 | Interface do chat | HTML, CSS e JavaScript puros |
 | Testes | Pytest + HTTPX (SQLite em memória) |
+| CI | GitHub Actions |
 | Hospedagem da API | Render |
 | Hospedagem do banco | Aiven |
 
@@ -82,17 +89,34 @@ O sistema permite gerenciar o catálogo de uma loja de chás (chás, xícaras, i
 | POST | `/produtos` | Cria um novo produto | Sim |
 | PUT | `/produtos/{id}` | Atualiza um produto | Sim |
 | DELETE | `/produtos/{id}` | Remove um produto | Sim |
-| GET | `/clientes` | Lista todos os clientes | Não |
-| POST | `/clientes` | Cadastra um novo cliente | Não |
+| GET | `/clientes` | Lista todos os clientes | Sim |
+| POST | `/clientes` | Cadastra um novo cliente | Sim |
+| DELETE | `/clientes/{id}` | Remove um cliente | Sim |
 | POST | `/pedidos` | Cria um pedido (com verificação de estoque) | Sim |
 | GET | `/pedidos` | Lista todos os pedidos | Não |
 
 A lista completa e testável está disponível na documentação interativa (`/docs`).
 
+<p align="center">
+  <img src="docs/swagger.png" alt="Documentação interativa da API (Swagger UI)" width="520">
+</p>
+
+### Testando as rotas protegidas no Swagger
+
+1. Em `POST /registro`, crie uma conta (nome, e-mail e senha).
+2. Em `POST /login`, entre com o mesmo e-mail e senha e copie o `access_token` da resposta.
+3. Clique em **Authorize** (o cadeado no topo da página) e cole **apenas o token**. Ele vale por 60 minutos.
+
 ## 📁 Estrutura do projeto
 
 ```
 .
+├── .github/workflows/
+│   └── tests.yml        # CI: roda os testes a cada push
+├── docs/                # Imagens usadas neste README
+├── static/
+│   └── index.html       # Página do chat
+├── tests/               # Testes automatizados (Pytest)
 ├── main.py              # Rotas da API
 ├── models.py            # Tabelas (SQLAlchemy)
 ├── schemas.py           # Validação de entrada e saída (Pydantic)
@@ -101,9 +125,6 @@ A lista completa e testável está disponível na documentação interativa (`/d
 ├── chatbot.py           # Loop de tool use com a IA
 ├── chatbot_tools.py     # Ferramentas de consulta ao catálogo
 ├── rate_limit.py        # Limite de requisições por IP
-├── static/
-│   └── index.html       # Página do chat
-├── tests/               # Testes automatizados (Pytest)
 ├── seed_dados.py        # Popula a API publicada com dados de exemplo
 ├── seed_local.py        # Popula o banco local com dados de exemplo
 ├── pytest.ini
@@ -172,14 +193,18 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Os testes usam um **SQLite em memória** e uma **IA simulada**, então não precisam de MySQL, de internet nem de chave de API, e não gastam cota. Eles cobrem:
+Os testes usam um **SQLite em memória** e uma **IA simulada**, então não precisam de MySQL, de internet nem de chave de API, e não gastam cota. Eles também rodam automaticamente no **GitHub Actions** a cada push (veja o selo no topo). Eles cobrem:
 
 - **Regras de estoque dos pedidos:** baixa de estoque, preço salvo no momento da venda e cancelamento do pedido inteiro quando um item não tem estoque
-- **Autenticação:** registro, login, hash de senha e proteção de rotas
+- **Autenticação:** registro, login, hash de senha e proteção de rotas, incluindo as de clientes (que guardam dados pessoais)
 - **Ferramentas do chatbot:** busca, filtros, limites e recusa de ferramentas ou argumentos inválidos
 - **Lógica do chatbot:** uso de ferramentas, teto de rodadas e conversão de erros do provedor de IA
 - **Rota `/chat`:** validação da mensagem, limite por minuto e resposta 503 quando a IA está indisponível
 - **Página do chat:** servida corretamente e sem inserção de HTML vindo da IA
+
+<p align="center">
+  <img src="docs/testes.png" alt="Testes automatizados passando no Pytest" width="700">
+</p>
 
 ## 📦 Populando dados de exemplo
 
@@ -202,14 +227,14 @@ Os testes usam um **SQLite em memória** e uma **IA simulada**, então não prec
 - O chatbot **só consulta** o catálogo; não cria pedidos.
 - O limite de requisições fica **em memória**: reinicia junto com o servidor e, atrás do proxy do Render, é compartilhado entre os visitantes.
 - A busca de produtos é por texto (`LIKE`), sem busca semântica.
-- `POST` e `DELETE` de `/clientes` ainda não exigem autenticação.
+- O `/registro` é aberto: qualquer pessoa pode criar uma conta de acesso. As rotas de clientes, pedidos e edição do catálogo exigem login, mas não há controle de quem pode se registrar.
 - As tabelas são criadas com `create_all`, sem migrations.
 
 ## 🔮 Possíveis melhorias futuras
 
 - Memória de conversa no chatbot
 - Pedidos feitos pelo chatbot, com autenticação e confirmação do cliente
-- Proteção dos endpoints de clientes e validações mais rígidas nos dados (preço e quantidade positivos, e-mail validado)
+- Controle de quem pode se registrar e validações mais rígidas nos dados (preço e quantidade positivos, e-mail validado)
 - Cancelamento de pedido com devolução do estoque
 - Paginação nos endpoints de listagem
 - Migrations com Alembic
