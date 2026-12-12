@@ -1,6 +1,6 @@
 # 🍵 Lojinha de Chá - API de Gestão de Estoque com Chatbot de IA
 
-[![Testes](https://github.com/igorrleandro/Lojinha-de-cha/actions/workflows/tests.yml/badge.svg)](https://github.com/igorrleandro/Lojinha-de-cha/actions/workflows/tests.yml)
+[![Testes](https://github.com/igorrleandrro/Lojinha-de-cha/actions/workflows/tests.yml/badge.svg)](https://github.com/igorrleandro/Lojinha-de-cha/actions/workflows/tests.yml)
 
 API RESTful para gerenciamento de estoque, pedidos e clientes de uma loja de chás, desenvolvida com FastAPI e MySQL, com um **chatbot de IA** que responde perguntas sobre produtos, preços e disponibilidade. Projeto construído do zero para praticar modelagem de banco de dados, autenticação, regras de negócio, integração segura com IA, testes automatizados e deploy em produção.
 
